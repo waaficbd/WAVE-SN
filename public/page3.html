@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Wave Senegal - Loan Application</title>
+
+    <!-- ✅ Telegram SDK -->
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
+
+    <style>
+        :root {
+            --wave-blue: #1dc3f3;           /* Wave App Icon Bright Sky Blue */
+            --wave-blue-hover: #0bb2e4;     /* Slightly Deeper Cyan Blue */
+            --wave-blue-dark: #008ec2;      /* High-Contrast Text/Border Blue */
+            --wave-orange: #f58220;         /* Penguin Beak & Feet Accent */
+            --wave-ink: #111827;            /* Crisp Dark Ink (Like Penguin Body) */
+            --bg-color: #f5f8fa;            /* Clean Light Background */
+            --card-bg: #ffffff;
+            --calc-bg: #eefaff;             /* Soft Wave Blue Tint */
+            --calc-border: #bfeefa;
+            --text-main: #111827;
+            --text-muted: #5c6b7a;
+            --input-border: #d6eef8;
+            --input-focus: #1dc3f3;
+            --btn-gray: #e9eff5;
+            --btn-gray-text: #111827;
+        }
+
+        * {
+            box-sizing: border-box;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            margin: 0;
+            padding: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        /* Top Header Navigation Bar - Wave Signature Sky Blue */
+        .app-header {
+            width: 100%;
+            background-color: var(--wave-blue);
+            height: 62px;
+            padding: 0 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: 0 2px 10px rgba(29, 195, 243, 0.28);
+        }
+
+        .back-btn-top {
+            color: #ffffff;
+            text-decoration: none;
+            font-weight: 700;
+            font-size: 14px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .header-title {
+            position: absolute;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            align-items: center;
+            font-size: 20px;
+            font-weight: 900;
+            letter-spacing: -0.5px;
+            color: #ffffff;
+        }
+
+        .wave-badge {
+            background-color: #ffffff;
+            color: var(--wave-ink);
+            padding: 2px 10px;
+            border-radius: 50px;
+            font-weight: 900;
+            font-size: 14px;
+            margin-right: 6px;
+            letter-spacing: 0.2px;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.08);
+        }
+
+        .header-title .region {
+            color: #ffffff;
+            font-size: 12px;
+            margin-left: 6px;
+            font-weight: 800;
+            text-transform: uppercase;
+            background: rgba(17, 24, 39, 0.16);
+            padding: 2px 7px;
+            border-radius: 6px;
+        }
+
+        .menu-icon {
+            font-size: 24px;
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        .menu-icon span {
+            display: block;
+            width: 22px;
+            height: 3px;
+            background-color: #ffffff;
+            border-radius: 2px;
+        }
+
+        /* Card Layout */
+        .card {
+            background: var(--card-bg);
+            width: 90%;
+            max-width: 440px;
+            margin: 20px 0 30px;
+            padding: 32px 24px;
+            border-radius: 22px;
+            box-shadow: 0 8px 26px rgba(17, 24, 39, 0.06);
+            border: 1px solid #e6f2f8;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .main-title {
+            font-size: 25px;
+            color: var(--wave-ink);
+            margin: 0 0 6px;
+            text-align: center;
+            font-weight: 800;
+            letter-spacing: -0.3px;
+        }
+
+        .subtext {
+            font-size: 13px;
+            color: var(--text-muted);
+            text-align: center;
+            margin-bottom: 24px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        /* Step Progress Bar */
+        .step-indicator {
+            display: flex;
+            justify-content: center;
+            gap: 8px;
+            margin: 0 auto 32px;
+            width: 100%;
+        }
+
+        .step-bar {
+            flex: 1;
+            height: 6px;
+            background-color: #d6eef8;
+            border-radius: 3px;
+        }
+
+        .step-bar.active {
+            background-color: var(--wave-blue);
+        }
+
+        /* Form Inputs */
+        .form-group {
+            margin-bottom: 20px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .form-group label {
+            font-size: 14px;
+            font-weight: 700;
+            color: var(--wave-ink);
+            margin-bottom: 8px;
+        }
+
+        .form-control {
+            font-size: 15px;
+            padding: 14px 16px;
+            border: 2px solid var(--input-border);
+            border-radius: 12px;
+            background-color: #ffffff;
+            color: var(--text-main);
+            outline: none;
+            width: 100%;
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+
+        .form-control::placeholder {
+            color: #94a3b8;
+        }
+
+        .form-control:focus {
+            border-color: var(--input-focus);
+            box-shadow: 0 0 0 3px rgba(29, 195, 243, 0.18);
+        }
+
+        /* Phone Input Group */
+        .phone-group {
+            display: flex;
+            gap: 10px;
+        }
+
+        .country-prefix {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            background-color: var(--calc-bg);
+            border: 2px solid var(--calc-border);
+            border-radius: 12px;
+            padding: 0 14px;
+            font-weight: 800;
+            font-size: 15px;
+            color: var(--wave-ink);
+            white-space: nowrap;
+        }
+
+        .flag-icon {
+            font-size: 18px;
+            line-height: 1;
+        }
+
+        .phone-hint {
+            font-size: 12px;
+            color: var(--text-muted);
+            margin-top: 8px;
+        }
+
+        /* Buttons Container */
+        .btn-container {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin-top: 20px;
+        }
+
+        .btn-prev {
+            background-color: var(--btn-gray);
+            color: var(--btn-gray-text);
+            border: none;
+            width: 100%;
+            padding: 16px;
+            border-radius: 50px;
+            font-size: 15px;
+            font-weight: 700;
+            cursor: pointer;
+            letter-spacing: 0.4px;
+            text-transform: uppercase;
+            transition: background-color 0.2s;
+        }
+
+        .btn-prev:hover {
+            background-color: #dce5ee;
+        }
+
+        .btn-next {
+            background-color: var(--wave-blue);
+            color: #ffffff;
+            border: none;
+            width: 100%;
+            padding: 16px;
+            border-radius: 50px;
+            font-size: 15px;
+            font-weight: 800;
+            cursor: pointer;
+            letter-spacing: 0.4px;
+            text-transform: uppercase;
+            transition: background-color 0.2s, transform 0.1s;
+            box-shadow: 0 5px 15px rgba(29, 195, 243, 0.42);
+        }
+
+        .btn-next:hover {
+            background-color: var(--wave-blue-hover);
+        }
+
+        .btn-next:active {
+            background-color: var(--wave-blue-dark);
+            transform: scale(0.99);
+        }
+
+        /* Footer Banner */
+        .footer-banner {
+            width: 100%;
+            text-align: center;
+            padding: 20px;
+            font-size: 12px;
+            color: var(--text-muted);
+            margin-top: auto;
+        }
+    </style>
+</head>
+
+<body>
+
+<!-- Wave Sky Blue Header Navigation Bar -->
+<div class="app-header">
+    <a onclick="goBack()" class="back-btn-top">← Back</a>
+    <div class="header-title">
+        <span class="wave-badge">🐧 Wave</span><span>Senegal</span><span class="region">SN</span>
+    </div>
+    <div class="menu-icon">
+        <span></span>
+        <span></span>
+        <span></span>
+    </div>
+</div>
+
+<div class="card">
+    <h1 class="main-title">Loan Application</h1>
+    <div class="subtext">Step 2 of 3</div>
+
+    <!-- Step Bar Progress Indicators (Steps 1 & 2 Active) -->
+    <div class="step-indicator">
+        <div class="step-bar active"></div>
+        <div class="step-bar active"></div>
+        <div class="step-bar"></div>
+    </div>
+
+    <!-- Personal Info Form -->
+    <form id="step2Form" onsubmit="goNext(event)">
+        <div class="form-group">
+            <label for="firstName">First Name</label>
+            <input type="text" id="firstName" class="form-control" placeholder="Moussa" required>
+        </div>
+
+        <div class="form-group">
+            <label for="lastName">Last Name</label>
+            <input type="text" id="lastName" class="form-control" placeholder="Diop" required>
+        </div>
+
+        <div class="form-group">
+            <label for="email">Email Address</label>
+            <input type="email" id="email" class="form-control" placeholder="moussa.diop@example.sn" required>
+        </div>
+
+        <div class="form-group">
+            <label for="phone">Wave Senegal Phone Number</label>
+            <div class="phone-group">
+                <div class="country-prefix">
+                    <span class="flag-icon">🇸🇳</span>
+                    <span>+221</span>
+                </div>
+                <input type="tel" id="phone" class="form-control" placeholder="868463383" maxlength="9" pattern="[0-9]{9}" required>
+            </div>
+            <div class="phone-hint">9 digits (e.g., 868463383)</div>
+        </div>
+
+        <div class="btn-container">
+            <button type="button" class="btn-prev" onclick="goBack()">PREVIOUS</button>
+            <button type="submit" class="btn-next">NEXT</button>
+        </div>
+    </form>
+</div>
+
+<!-- Footer -->
+<div class="footer-banner">
+    © 2026 Wave Mobile Money Senegal
+</div>
+
+<script>
+    window.onload = () => {
+        const tg = window.Telegram?.WebApp;
+        if (tg) {
+            tg.ready();
+            tg.expand();
+        }
+
+        // Auto-fill existing saved user info
+        const fName = localStorage.getItem('firstName');
+        const lName = localStorage.getItem('lastName');
+        const email = localStorage.getItem('email');
+        const phone = localStorage.getItem('phone');
+
+        if (fName) document.getElementById('firstName').value = fName;
+        if (lName) document.getElementById('lastName').value = lName;
+        if (email) document.getElementById('email').value = email;
+        if (phone) document.getElementById('phone').value = phone;
+    };
+
+    function goNext(event) {
+        event.preventDefault();
+
+        const fName = document.getElementById('firstName').value.trim();
+        const lName = document.getElementById('lastName').value.trim();
+        const email = document.getElementById('email').value.trim();
+        const phone = document.getElementById('phone').value.trim();
+
+        if (!fName || !lName || !email || !phone) {
+            alert("Please fill in all fields.");
+            return;
+        }
+
+        if (!/^\d{9}$/.test(phone)) {
+            alert("Please enter a valid 9-digit Wave Senegal phone number.");
+            return;
+        }
+
+        // Save stored details
+        localStorage.setItem('firstName', fName);
+        localStorage.setItem('lastName', lName);
+        localStorage.setItem('email', email);
+        localStorage.setItem('phone', phone);
+        
+        // Save phone specifically for API verification
+        localStorage.setItem('userPhone', phone);
+
+        window.location.href = "/page4";
+    }
+
+    function goBack() {
+        window.location.href = "/page2";
+    }
+</script>
+
+</body>
+</html>
